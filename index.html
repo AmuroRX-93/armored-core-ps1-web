@@ -1,0 +1,721 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <link rel="icon" href="data:," />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Serif+SC:wght@400;500&display=swap" rel="stylesheet" />
+  <title>Armored Core</title>
+  <style>
+    @font-face {
+      font-family: "Cinzel";
+      src: url("/assets/fonts/Cinzel-Regular.ttf") format("truetype");
+      font-weight: 400;
+      font-style: normal;
+      font-display: swap;
+    }
+
+    * { box-sizing: border-box; }
+
+    html, body {
+      margin: 0;
+      width: 100%;
+      height: 100%;
+      background: #000;
+      color: #ededed;
+      font-family: "Cinzel", "Noto Serif SC", "Songti SC", "STSong", serif;
+      overflow: hidden;
+    }
+
+    header {
+      position: fixed;
+      top: 14px;
+      left: 50%;
+      transform: translate(-50%, 0);
+      z-index: 30;
+      height: 40px;
+      padding: 0 6px 0 18px;
+      display: flex;
+      align-items: center;
+      gap: 16px;
+      background: rgba(255, 255, 255, 0.10);
+      backdrop-filter: blur(20px) saturate(0%);
+      -webkit-backdrop-filter: blur(20px) saturate(0%);
+      border: 1px solid rgba(255, 255, 255, 0.20);
+      border-radius: 999px;
+      box-shadow: 0 8px 28px rgba(0, 0, 0, 0.28), inset 0 1px 0 rgba(255, 255, 255, 0.24);
+      opacity: 0.90;
+      transition:
+        transform 0.42s cubic-bezier(0.22, 1, 0.36, 1),
+        opacity 0.32s ease,
+        background 0.2s ease;
+    }
+
+    header:hover {
+      opacity: 1;
+      background: rgba(255, 255, 255, 0.15);
+    }
+
+    header.auto-hidden {
+      transform: translate(-50%, -76px);
+      opacity: 0;
+      pointer-events: none;
+    }
+
+    .title {
+      font-family: "Cinzel", serif;
+      font-size: 13px;
+      font-weight: 400;
+      letter-spacing: 0.14em;
+      color: #f0f0f0;
+      white-space: nowrap;
+      user-select: none;
+    }
+
+    .switcher {
+      position: relative;
+      display: flex;
+      align-items: center;
+      gap: 4px;
+    }
+
+    .bar-divider {
+      width: 1px;
+      height: 16px;
+      background: rgba(255, 255, 255, 0.18);
+      flex-shrink: 0;
+    }
+
+    .switcher-pill {
+      position: absolute;
+      top: 0;
+      left: 0;
+      height: 100%;
+      border-radius: 999px;
+      background: rgba(242, 242, 242, 0.92);
+      border: 1px solid rgba(255, 255, 255, 0.96);
+      box-shadow: 0 2px 10px rgba(0, 0, 0, 0.25);
+      pointer-events: none;
+      z-index: 0;
+      transition:
+        transform 0.34s cubic-bezier(0.22, 1, 0.36, 1),
+        width 0.34s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    .mode-btn {
+      position: relative;
+      z-index: 1;
+      appearance: none;
+      font-family: "Cinzel", "Noto Serif SC", "Songti SC", "STSong", serif;
+      border: 1px solid transparent;
+      background: transparent;
+      color: #d0d0d0;
+      padding: 4px 12px;
+      border-radius: 999px;
+      font-size: 12px;
+      letter-spacing: 0.04em;
+      cursor: pointer;
+      white-space: nowrap;
+      transition: color 0.24s ease;
+    }
+
+    .mode-btn:hover:not(.active) {
+      color: #fff;
+    }
+
+    .mode-btn.active {
+      color: #1f1f1f;
+      font-weight: 500;
+    }
+
+    main {
+      width: 100%;
+      height: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background: #000;
+    }
+
+    #game,
+    .ejs_parent,
+    .ejs_game,
+    .ejs_game_background,
+    .ejs_background_blur {
+      width: 100%;
+      height: 100%;
+      background: #000 !important;
+      background-color: #000 !important;
+      background-image: none !important;
+    }
+
+    .ejs_game {
+      display: flex !important;
+      align-items: center !important;
+      justify-content: center !important;
+    }
+
+    .ejs_canvas {
+      max-width: 100% !important;
+      max-height: 100% !important;
+      margin: auto !important;
+      object-fit: contain !important;
+    }
+
+    .ejs_start_button {
+      font-family: "Cinzel", "Noto Serif SC", "Songti SC", "STSong", serif !important;
+      letter-spacing: 0.08em !important;
+      background: rgba(255, 255, 255, 0.14) !important;
+      color: #f2f2f2 !important;
+      border: 1px solid rgba(255, 255, 255, 0.28) !important;
+      backdrop-filter: blur(18px) saturate(0%) !important;
+      -webkit-backdrop-filter: blur(18px) saturate(0%) !important;
+      box-shadow: 0 8px 28px rgba(0, 0, 0, 0.28), inset 0 1px 0 rgba(255, 255, 255, 0.26) !important;
+      border-radius: 999px !important;
+      transition: all 0.22s ease !important;
+    }
+
+    .ejs_start_button:hover {
+      background: rgba(242, 242, 242, 0.90) !important;
+      color: #1f1f1f !important;
+    }
+
+    /* Smooth bottom toolbar auto-hide once game is running */
+    .ejs_menu_bar {
+      transition:
+        transform 0.42s cubic-bezier(0.22, 1, 0.36, 1),
+        opacity 0.32s ease !important;
+    }
+
+    body.game-started:not(.show-bottom-bar) .ejs_menu_bar {
+      transform: translateY(100%) !important;
+      opacity: 0 !important;
+      pointer-events: none !important;
+    }
+
+    body.game-started.show-bottom-bar .ejs_menu_bar {
+      transform: translateY(0) !important;
+      opacity: 1 !important;
+      pointer-events: auto !important;
+    }
+
+    .ejs_volume_parent input[type="range"] {
+      background: rgba(255, 255, 255, 0.22) !important;
+      color: #ffffff !important;
+    }
+
+    .ejs_volume_parent input[type="range"]::-webkit-slider-thumb {
+      background: #ffffff !important;
+      box-shadow: 0 0 0 2px rgba(0, 0, 0, 0.55) !important;
+    }
+
+    /* Unified monochrome frosted-glass theme for ALL EmulatorJS popups, menus & controls.
+       Prefixed with #game so ID specificity always wins over dynamically-loaded emulator.min.css */
+    #game .ejs_parent,
+    #game .ejs_popup_container,
+    #game .ejs_settings_parent,
+    #game .ejs_context_menu,
+    #game .ejs_cheat_parent,
+    #game .ejs_netplay_table,
+    #game .ejs_menu_button,
+    #game .ejs_menu_text,
+    #game .ejs_button,
+    #game .ejs_button_button,
+    #game .ejs_control_set_button,
+    #game .ejs_popup_container input,
+    #game .ejs_popup_container select,
+    #game .ejs_popup_container button {
+      font-family: "Cinzel", "Noto Serif SC", "Songti SC", "STSong", serif !important;
+    }
+
+    #game .ejs_popup_container {
+      background: rgba(8, 8, 8, 0.88) !important;
+      backdrop-filter: blur(24px) saturate(0%) !important;
+      -webkit-backdrop-filter: blur(24px) saturate(0%) !important;
+      color: #e8e8e8 !important;
+    }
+
+    #game .ejs_popup_container h4,
+    #game .ejs_cheat_heading,
+    #game .ejs_netplay_name_heading {
+      color: #ffffff !important;
+      font-weight: 500 !important;
+      letter-spacing: 0.12em !important;
+    }
+
+    #game .ejs_popup_container * {
+      color: #d8d8d8;
+    }
+
+    /* Control settings inputs & selects */
+    #game .ejs_control_body input[type="text"],
+    #game .ejs_control_body select,
+    #game .ejs_popup_container select,
+    #game .ejs_cheat_code,
+    #game .ejs_netplay_header input,
+    #game .ejs_netplay_header select {
+      background: rgba(255, 255, 255, 0.10) !important;
+      color: #f5f5f5 !important;
+      -webkit-text-fill-color: #f5f5f5 !important;
+      border: 1px solid rgba(255, 255, 255, 0.22) !important;
+      border-radius: 6px !important;
+      font-weight: 400 !important;
+      padding: 4px 10px !important;
+      outline: none !important;
+    }
+
+    #game .ejs_popup_container select option {
+      background: #141414 !important;
+      color: #f5f5f5 !important;
+    }
+
+    #game .ejs_control_body input[type="text"]:focus,
+    #game .ejs_cheat_code:focus,
+    #game .ejs_netplay_header input:focus {
+      background: rgba(255, 255, 255, 0.18) !important;
+      border-color: rgba(255, 255, 255, 0.50) !important;
+    }
+
+    #game .ejs_control_bar:hover,
+    #game .ejs_netplay_table_row:hover,
+    #game .ejs_cheat_row:hover {
+      background: rgba(255, 255, 255, 0.06) !important;
+    }
+
+    /* Player tabs (玩家 1..4) */
+    #game .ejs_control_player_bar li {
+      border-radius: 999px !important;
+      margin: 0 3px !important;
+      border: 1px solid transparent !important;
+      transition: all 0.2s ease !important;
+    }
+
+    #game .ejs_control_player_bar li a {
+      padding: 4px 12px !important;
+      display: inline-block !important;
+      color: #c4c4c4 !important;
+    }
+
+    #game .ejs_control_player_bar li:hover:not(.ejs_control_selected) {
+      background: rgba(255, 255, 255, 0.10) !important;
+      border-color: rgba(255, 255, 255, 0.18) !important;
+    }
+
+    #game .ejs_control_player_bar li.ejs_control_selected {
+      background: rgba(242, 242, 242, 0.92) !important;
+      border-color: #ffffff !important;
+    }
+
+    #game .ejs_control_player_bar li.ejs_control_selected a {
+      color: #141414 !important;
+      font-weight: 500 !important;
+    }
+
+    /* Unified frosted glass buttons across all popups (设置 / 重置 / 清除 / 关闭 / 金手指 / 联机) */
+    #game .ejs_button,
+    #game .ejs_button_button,
+    #game .ejs_control_set_button,
+    #game .ejs_cheat_row_button,
+    #game .ejs_netplay_join_button {
+      background: rgba(255, 255, 255, 0.12) !important;
+      color: #f5f5f5 !important;
+      border: 1px solid rgba(255, 255, 255, 0.24) !important;
+      border-radius: 999px !important;
+      backdrop-filter: blur(12px) saturate(0%) !important;
+      -webkit-backdrop-filter: blur(12px) saturate(0%) !important;
+      transition: all 0.18s ease !important;
+    }
+
+    #game .ejs_button:hover,
+    #game .ejs_button_button:hover,
+    #game .ejs_control_set_button:hover,
+    #game .ejs_cheat_row_button:hover,
+    #game .ejs_netplay_join_button:hover {
+      background: rgba(242, 242, 242, 0.92) !important;
+      color: #141414 !important;
+      border-color: #ffffff !important;
+    }
+
+    /* Settings popup, Cheats modal, Context menu & Tooltips */
+    #game .ejs_settings_parent,
+    #game .ejs_cheat_parent,
+    #game .ejs_context_menu,
+    #game .ejs_popup_box {
+      background: rgba(18, 18, 18, 0.88) !important;
+      backdrop-filter: blur(20px) saturate(0%) !important;
+      -webkit-backdrop-filter: blur(20px) saturate(0%) !important;
+      border: 1px solid rgba(255, 255, 255, 0.18) !important;
+      border-radius: 12px !important;
+      box-shadow: 0 12px 36px rgba(0, 0, 0, 0.55) !important;
+      color: #e8e8e8 !important;
+    }
+
+    #game .ejs_settings_parent::before,
+    #game .ejs_settings_parent::after {
+      border-top-color: rgba(255, 255, 255, 0.18) !important;
+    }
+
+    #game .ejs_settings_main_bar,
+    #game .ejs_button_style,
+    #game .ejs_menu_text_a {
+      color: #d4d4d4 !important;
+      border-radius: 6px !important;
+    }
+
+    #game .ejs_settings_main_bar::after {
+      border-left-color: rgba(255, 255, 255, 0.50) !important;
+    }
+
+    #game .ejs_settings_main_bar:hover,
+    #game .ejs_button_style:hover,
+    #game .ejs_back_button:hover,
+    #game .ejs_context_menu li:hover,
+    #game .ejs_list_selector li:hover,
+    #game .ejs_big_screen .ejs_menu_button:hover,
+    #game .ejs_small_screen .ejs_menu_button:hover {
+      background: rgba(255, 255, 255, 0.16) !important;
+      color: #ffffff !important;
+      box-shadow: none !important;
+    }
+
+    #game .ejs_active_list_element {
+      background: rgba(255, 255, 255, 0.20) !important;
+      color: #ffffff !important;
+      box-shadow: none !important;
+    }
+
+    #game .ejs_option_row_selected::before {
+      background: #ffffff !important;
+    }
+
+    #game .ejs_big_screen .ejs_menu_text {
+      background: rgba(24, 24, 24, 0.92) !important;
+      color: #f2f2f2 !important;
+      border: 1px solid rgba(255, 255, 255, 0.18) !important;
+      backdrop-filter: blur(12px) saturate(0%) !important;
+      -webkit-backdrop-filter: blur(12px) saturate(0%) !important;
+      border-radius: 6px !important;
+    }
+
+    #game .ejs_big_screen .ejs_menu_text::before {
+      border-top-color: rgba(24, 24, 24, 0.92) !important;
+    }
+
+    /* Monochrome toggle switches */
+    #game .ejs_cheat_row label::before {
+      background: rgba(255, 255, 255, 0.18) !important;
+      border-color: rgba(255, 255, 255, 0.30) !important;
+    }
+
+    #game .ejs_cheat_row label::after {
+      background: #bdbdbd !important;
+    }
+
+    #game .ejs_cheat_row input:checked + label::before {
+      background: rgba(255, 255, 255, 0.85) !important;
+      border-color: #ffffff !important;
+    }
+
+    #game .ejs_cheat_row input:checked + label::after {
+      background: #141414 !important;
+    }
+
+    #game .ejs_parent ::-webkit-scrollbar-thumb {
+      background: rgba(255, 255, 255, 0.28) !important;
+    }
+  </style>
+</head>
+<body>
+  <header id="top-bar">
+    <div class="title">ARMORED CORE</div>
+    <div class="switcher" id="lang-switcher" role="group" aria-label="语言版本切换">
+      <div class="switcher-pill" id="lang-pill"></div>
+      <button class="mode-btn" data-lang="cn">汉化</button>
+      <button class="mode-btn" data-lang="jp">日版</button>
+    </div>
+    <div class="bar-divider" aria-hidden="true"></div>
+    <div class="switcher" id="mode-switcher" role="group" aria-label="摇杆模式切换">
+      <div class="switcher-pill" id="mode-pill"></div>
+      <button class="mode-btn" data-mode="normal">双摇杆</button>
+      <button class="mode-btn" data-mode="inverted">双摇杆（反转）</button>
+      <button class="mode-btn" data-mode="original">原版</button>
+    </div>
+  </header>
+
+  <main>
+    <div id="game"></div>
+  </main>
+
+  <script>
+    (function () {
+      // Zero-restart live right-stick Y inversion for Dual Analog modes
+      let invertRightY = false;
+      if (navigator.getGamepads) {
+        const nativeGetGamepads = navigator.getGamepads.bind(navigator);
+        navigator.getGamepads = function () {
+          const pads = nativeGetGamepads();
+          if (!invertRightY || !pads) return pads;
+          const out = [];
+          for (let i = 0; i < pads.length; i++) {
+            const pad = pads[i];
+            if (!pad) {
+              out.push(pad);
+              continue;
+            }
+            out.push(new Proxy(pad, {
+              get(target, prop) {
+                if (prop === "axes") {
+                  const axes = Array.from(target.axes);
+                  if (axes.length > 3) axes[3] = -axes[3];
+                  return axes;
+                }
+                const val = target[prop];
+                return typeof val === "function" ? val.bind(target) : val;
+              }
+            }));
+          }
+          return out;
+        };
+      }
+
+      const LANGS = { cn: true, jp: true };
+      const MODES = {
+        normal:   { romGroup: "dualshock", romSuffix: "normal",   padType: "dualshock", invertY: false },
+        inverted: { romGroup: "dualshock", romSuffix: "normal",   padType: "dualshock", invertY: true  },
+        original: { romGroup: "original",  romSuffix: "original", padType: "standard",  invertY: false }
+      };
+
+      const params = new URLSearchParams(window.location.search);
+      let activeLang = LANGS[params.get("lang")] ? params.get("lang") : "cn";
+      let activeMode = MODES[params.get("mode")] ? params.get("mode") : "normal";
+      const initialCfg = MODES[activeMode];
+      invertRightY = initialCfg.invertY;
+
+      const headerEl = document.getElementById("top-bar");
+      const langSwitcherEl = document.getElementById("lang-switcher");
+      const langPillEl = document.getElementById("lang-pill");
+      const langButtons = Array.from(langSwitcherEl.querySelectorAll(".mode-btn"));
+
+      const modeSwitcherEl = document.getElementById("mode-switcher");
+      const modePillEl = document.getElementById("mode-pill");
+      const modeButtons = Array.from(modeSwitcherEl.querySelectorAll(".mode-btn"));
+
+      function movePillTo(pillEl, btn, immediate) {
+        if (!pillEl || !btn) return;
+        if (immediate) pillEl.style.transition = "none";
+        pillEl.style.width = btn.offsetWidth + "px";
+        pillEl.style.transform = `translateX(${btn.offsetLeft}px)`;
+        if (immediate) {
+          pillEl.offsetHeight;
+          pillEl.style.transition = "";
+        }
+      }
+
+      function syncAllPills(immediate) {
+        langButtons.forEach((b) => b.classList.toggle("active", b.getAttribute("data-lang") === activeLang));
+        movePillTo(langPillEl, langButtons.find((b) => b.getAttribute("data-lang") === activeLang), immediate);
+
+        modeButtons.forEach((b) => b.classList.toggle("active", b.getAttribute("data-mode") === activeMode));
+        movePillTo(modePillEl, modeButtons.find((b) => b.getAttribute("data-mode") === activeMode), immediate);
+      }
+
+      syncAllPills(true);
+      if (document.fonts && document.fonts.ready) {
+        document.fonts.ready.then(() => syncAllPills(true));
+      }
+      window.addEventListener("resize", () => syncAllPills(true));
+
+      function buildUrl(lang, mode) {
+        const nextUrl = new URL(window.location.href);
+        nextUrl.searchParams.set("lang", lang);
+        nextUrl.searchParams.set("mode", mode);
+        return nextUrl.toString();
+      }
+
+      langButtons.forEach((btn) => {
+        btn.addEventListener("click", () => {
+          const nextLang = btn.getAttribute("data-lang");
+          if (nextLang === activeLang) return;
+          activeLang = nextLang;
+          syncAllPills(false);
+          setTimeout(() => {
+            window.location.href = buildUrl(activeLang, activeMode);
+          }, 240);
+        });
+      });
+
+      modeButtons.forEach((btn) => {
+        btn.addEventListener("click", () => {
+          const nextMode = btn.getAttribute("data-mode");
+          if (nextMode === activeMode) return;
+          const prevCfg = MODES[activeMode];
+          const nextCfg = MODES[nextMode];
+          activeMode = nextMode;
+          syncAllPills(false);
+
+          const nextUrl = buildUrl(activeLang, activeMode);
+          if (prevCfg.romGroup === nextCfg.romGroup) {
+            // Instant hot-switch between Normal & Inverted without restarting the game!
+            invertRightY = nextCfg.invertY;
+            window.history.replaceState(null, "", nextUrl);
+          } else {
+            // Switching between Dual-Analog patched ROM and Original unpatched ROM requires reload
+            setTimeout(() => {
+              window.location.href = nextUrl;
+            }, 240);
+          }
+        });
+      });
+
+      // Auto-hide top & bottom bars smoothly after game starts when cursor isn't near edges
+      let gameStarted = false;
+      let topHideTimer = null;
+      let bottomHideTimer = null;
+      const EDGE_ZONE = 88;
+      const HIDE_DELAY = 1400;
+
+      function showTopBar() {
+        headerEl.classList.remove("auto-hidden");
+        clearTimeout(topHideTimer);
+      }
+
+      function scheduleTopHide() {
+        clearTimeout(topHideTimer);
+        if (!gameStarted) return;
+        topHideTimer = setTimeout(() => {
+          if (!headerEl.matches(":hover")) {
+            headerEl.classList.add("auto-hidden");
+          }
+        }, HIDE_DELAY);
+      }
+
+      function showBottomBar() {
+        document.body.classList.add("show-bottom-bar");
+        clearTimeout(bottomHideTimer);
+      }
+
+      function scheduleBottomHide() {
+        clearTimeout(bottomHideTimer);
+        if (!gameStarted) return;
+        bottomHideTimer = setTimeout(() => {
+          const menuBar = document.querySelector(".ejs_menu_bar");
+          if (!menuBar || !menuBar.matches(":hover")) {
+            document.body.classList.remove("show-bottom-bar");
+          }
+        }, HIDE_DELAY);
+      }
+
+      window.addEventListener("mousemove", (e) => {
+        if (!gameStarted) return;
+        if (e.clientY <= EDGE_ZONE || headerEl.matches(":hover")) {
+          showTopBar();
+        } else {
+          scheduleTopHide();
+        }
+        if (window.innerHeight - e.clientY <= EDGE_ZONE) {
+          showBottomBar();
+        } else {
+          scheduleBottomHide();
+        }
+      });
+
+      headerEl.addEventListener("mouseenter", showTopBar);
+      headerEl.addEventListener("mouseleave", scheduleTopHide);
+
+      window.EJS_player = "#game";
+      window.EJS_core = "psx";
+      window.EJS_gameName = "Armored Core (JP) SLPS-00900";
+      window.EJS_gameID = "SLPS-00900";
+      window.EJS_gameUrl = `/rom/${activeLang}-${initialCfg.romSuffix}.zip`;
+      window.EJS_biosUrl = "/assets/bios/scph5501.bin";
+      window.EJS_pathtodata = "https://cdn.emulatorjs.org/stable/data/";
+      window.EJS_language = "zh-CN";
+      window.EJS_color = "#3a3a3a";
+      window.EJS_backgroundColor = "#000000";
+      window.EJS_startOnLoaded = false;
+      window.EJS_threads = false;
+      window.EJS_defaultOptions = {
+        "pcsx_rearmed_pad1type": initialCfg.padType,
+        "pcsx_rearmed_bios": "auto"
+      };
+      // Automatic contrast guard: ensure text inside EmulatorJS popups/menus/inputs
+      // always picks crisp light (#f5f5f5) or dark (#141414) based on actual background luminance.
+      function parseRGBA(str) {
+        const m = str && str.match(/rgba?\(\s*([\d.]+)\s*,\s*([\d.]+)\s*,\s*([\d.]+)(?:\s*,\s*([\d.]+))?\s*\)/);
+        if (!m) return null;
+        return [parseFloat(m[1]), parseFloat(m[2]), parseFloat(m[3]), m[4] === undefined ? 1 : parseFloat(m[4])];
+      }
+
+      function effectiveBgLuminance(el) {
+        // Composite semi-transparent backgrounds top-down over black (#000)
+        const layers = [];
+        let cur = el;
+        while (cur && cur.nodeType === 1) {
+          const rgba = parseRGBA(getComputedStyle(cur).backgroundColor);
+          if (rgba && rgba[3] > 0.01) {
+            layers.push(rgba);
+            if (rgba[3] >= 0.99) break;
+          }
+          cur = cur.parentElement;
+        }
+        let r = 0, g = 0, b = 0;
+        for (let i = layers.length - 1; i >= 0; i--) {
+          const [lr, lg, lb, a] = layers[i];
+          r = lr * a + r * (1 - a);
+          g = lg * a + g * (1 - a);
+          b = lb * a + b * (1 - a);
+        }
+        return (0.299 * r + 0.587 * g + 0.114 * b) / 255;
+      }
+
+      function applyAutoContrast(root) {
+        if (!root || !root.querySelectorAll) return;
+        const targets = root.querySelectorAll(
+          "a, button, input[type='text'], select, label, span, h1, h2, h3, h4, li, td, th, div.ejs_button, div.ejs_control_set_button"
+        );
+        targets.forEach((el) => {
+          if (el.closest("header")) return;
+          const lum = effectiveBgLuminance(el);
+          const ink = lum > 0.52 ? "#141414" : "#f5f5f5";
+          el.style.setProperty("color", ink, "important");
+          if (el.tagName === "INPUT" || el.tagName === "SELECT") {
+            el.style.setProperty("-webkit-text-fill-color", ink, "important");
+          }
+        });
+      }
+
+      const gameRoot = document.getElementById("game");
+      let contrastRaf = 0;
+      function scheduleAutoContrast() {
+        if (contrastRaf) return;
+        contrastRaf = requestAnimationFrame(() => {
+          contrastRaf = 0;
+          applyAutoContrast(gameRoot);
+        });
+      }
+      new MutationObserver(scheduleAutoContrast).observe(gameRoot, {
+        childList: true,
+        subtree: true,
+        attributes: true,
+        attributeFilter: ["class", "style"]
+      });
+      gameRoot.addEventListener("mouseover", scheduleAutoContrast, true);
+      gameRoot.addEventListener("click", () => setTimeout(scheduleAutoContrast, 50), true);
+
+      window.EJS_onGameStart = function () {
+        gameStarted = true;
+        document.body.classList.add("game-started");
+        scheduleAutoContrast();
+        scheduleTopHide();
+        scheduleBottomHide();
+      };
+
+      const loader = document.createElement("script");
+      loader.src = "https://cdn.emulatorjs.org/stable/data/loader.js";
+      document.body.appendChild(loader);
+    })();
+  </script>
+</body>
+</html>

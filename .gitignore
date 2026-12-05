@@ -1,0 +1,13 @@
+# Game ROMs, BIOS, and patch binaries (not distributed in this repo)
+assets/roms/*
+!assets/roms/.gitkeep
+assets/bios/*
+!assets/bios/.gitkeep
+assets/patches/*
+!assets/patches/.gitkeep
+
+# OS / Python / archives
+.DS_Store
+__pycache__/
+*.pyc
+*.zip
